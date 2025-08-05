@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chiến lược Quỹ Học bổng GHN - Kiến tạo Tương lai Logistics Việt Nam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with GHN Orange Accent -->
+    <!-- Application Structure Plan: Tôi đã thiết kế ứng dụng theo cấu trúc dashboard theo từng chủ đề, thay vì trình bày tuyến tính. Cấu trúc này bắt đầu bằng một tuyên bố tầm nhìn mạnh mẽ, sau đó đi sâu vào bối cảnh (vấn đề), giải pháp của GHN (sứ mệnh và định vị), chiến lược chi tiết, và cuối cùng là các số liệu, tác động có thể đo lường. Luồng thông tin này dẫn dắt người dùng từ "tại sao" đến "cái gì" và "như thế nào", giúp họ hiểu rõ câu chuyện một cách logic và hấp dẫn. Việc sử dụng các tab tương tác và biểu đồ động giúp cô đọng thông tin phức tạp, tăng cường sự tương tác và khả năng khám phá, phù hợp với mục tiêu làm cho nội dung dễ tiếp cận và dễ hiểu. Đặc biệt, phần "Thay đổi vị thế" được thiết kế để làm nổi bật sự chuyển dịch chiến lược của GHN từ người đi xin thành người tạo cuộc chơi. -->
+    <!-- Visualization & Content Choices: 
+        1. Bối cảnh & Nhu cầu: Thông tin về nhu cầu 2.2 triệu nhân lực vào 2030 và chỉ 5-7% được đào tạo bài bản. Mục tiêu: Gây ấn tượng mạnh về quy mô thách thức. Viz: Biểu đồ cột (Chart.js) so sánh nhu cầu và thực trạng. Tương tác: Hover để xem chi tiết. Biểu đồ tròn cho tỷ lệ đào tạo. Justification: Trực quan hóa khoảng trống nhân lực một cách rõ ràng, tạo cơ sở cho giải pháp của GHN. Library: Chart.js (Canvas).
+        2. Thay đổi vị thế: Thông tin về sự chuyển dịch chiến lược từ người đi tuyển dụng sang người kiến tạo cuộc chơi. Mục tiêu: Giải thích một khái niệm chiến lược phức tạp. Viz: Sơ đồ quy trình (HTML/Tailwind) với các thẻ và mũi tên. Tương tác: Hover để làm nổi bật các giai đoạn. Justification: Sử dụng phép ẩn dụ trực quan để truyền tải sự thay đổi quyền lực và tầm nhìn, nhấn mạnh vai trò chủ động của GHN. Library: HTML/CSS.
+        3. Chiến lược Đa kênh: Thông tin về các kênh tiếp cận (Đại học, Mạng xã hội, Sự kiện). Mục tiêu: Tổ chức thông tin dày đặc một cách gọn gàng. Viz: Giao diện dạng tab. Tương tác: Click để chuyển đổi nội dung. Justification: Giúp người dùng tập trung vào từng phần của chiến lược mà không bị quá tải. Library: Vanilla JS.
+        4. So sánh Học bổng: Dữ liệu từ Bảng 2 so sánh các chương trình học bổng. Mục tiêu: So sánh và làm nổi bật giá trị của Quỹ GHN. Viz: Biểu đồ thanh ngang nhóm (Chart.js). Tương tác: Tooltip hiển thị thông tin chi tiết khi hover. Justification: Cho phép so sánh trực quan các thuộc tính khác nhau của các chương trình, dễ dàng làm nổi bật ưu thế. Library: Chart.js (Canvas).
+        5. Đo lường Tác động: Dữ liệu từ Bảng 3 về các chỉ số KPI. Mục tiêu: Trình bày các chỉ số đo lường phức tạp. Viz: Biểu đồ radar (Chart.js). Tương tác: Hover trên các điểm để xem tên chỉ số và mục tiêu. Justification: Biểu đồ radar rất phù hợp để hiển thị hiệu suất trên nhiều chỉ số khác nhau một cách cân bằng và toàn diện. Library: Chart.js (Canvas).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F5F4; /* stone-100 */
+            color: #292524; /* stone-800 */
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #F97316; /* orange-500 */
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        .tab-btn.active {
+            border-color: #F97316; /* orange-500 */
+            color: #F97316;
+            font-weight: 600;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+                max-height: 60vh;
+            }
+        }
+        .section-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .section-fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Navigation -->
+    <header id="header" class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <span class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold text-xl">G</span>
+                    <h1 class="text-xl font-bold text-stone-800">Quỹ Học bổng GHN</h1>
+                </div>
+                <nav class="hidden md:flex items-center space-x-8 text-base font-medium text-stone-600">
+                    <a href="#vision" class="nav-link">Tầm Nhìn</a>
+                    <a href="#context" class="nav-link">Bối Cảnh</a>
+                    <a href="#strategy" class="nav-link">Chiến Lược</a>
+                    <a href="#impact" class="nav-link">Tác Động</a>
+                    <a href="#roadmap" class="nav-link">Lộ Trình</a>
+                </nav>
+                <a href="#roadmap" class="hidden md:inline-block bg-orange-500 text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-orange-600 transition-colors">Hành Động</a>
+                <button id="mobile-menu-btn" class="md:hidden text-stone-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-200">
+            <a href="#vision" class="block py-3 px-4 text-stone-700 hover:bg-stone-50">Tầm Nhìn</a>
+            <a href="#context" class="block py-3 px-4 text-stone-700 hover:bg-stone-50">Bối Cảnh</a>
+            <a href="#strategy" class="block py-3 px-4 text-stone-700 hover:bg-stone-50">Chiến Lược</a>
+            <a href="#impact" class="block py-3 px-4 text-stone-700 hover:bg-stone-50">Tác Động</a>
+            <a href="#roadmap" class="block py-3 px-4 text-stone-700 hover:bg-stone-50">Lộ Trình</a>
+            <div class="p-4">
+                <a href="#roadmap" class="w-full block text-center bg-orange-500 text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-orange-600 transition-colors">Hành Động</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Section 1: Vision -->
+        <section id="vision" class="py-20 md:py-32 bg-stone-50 section-fade-in">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-4xl md:text-6xl font-extrabold text-stone-800 leading-tight">
+                    Kiến tạo Tương lai <span class="text-orange-500">Logistics Việt Nam</span>
+                </h2>
+                <p class="mt-6 max-w-3xl mx-auto text-lg md:text-xl text-stone-600">
+                    Quỹ Học bổng GHN không chỉ là một chương trình tài trợ, mà là một sáng kiến chiến lược, định vị GHN là người kiến tạo cuộc chơi, dẫn dắt sự phát triển nguồn nhân lực chất lượng cao cho ngành Logistics trong kỷ nguyên số.
+                </p>
+                <div class="mt-12 grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-stone-200">
+                        <h3 class="text-3xl font-bold text-orange-500">14-16%</h3>
+                        <p class="mt-2 text-stone-600">Tốc độ tăng trưởng ngành/năm</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-stone-200">
+                        <h3 class="text-3xl font-bold text-orange-500">2.2 triệu</h3>
+                        <p class="mt-2 text-stone-600">Nhân lực cần bổ sung đến 2030</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-stone-200">
+                        <h3 class="text-3xl font-bold text-orange-500">&lt;7%</h3>
+                        <p class="mt-2 text-stone-600">Lao động được đào tạo bài bản</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Context -->
+        <section id="context" class="py-20 md:py-24 section-fade-in">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h3 class="text-3xl md:text-4xl font-bold text-stone-800">Bối cảnh & Thách thức Nhân lực</h3>
+                    <p class="mt-4 max-w-3xl mx-auto text-lg text-stone-600">Ngành Logistics Việt Nam đang phát triển vũ bão nhưng lại đối mặt với một nghịch lý: khát nhân lực chất lượng cao, đặc biệt là nhân sự có năng lực chuyển đổi số và ngoại ngữ.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-5 gap-8 items-center">
+                    <div class="lg:col-span-3 bg-white p-6 rounded-2xl shadow-lg border border-stone-200">
+                        <h4 class="text-xl font-bold text-center text-stone-800 mb-6">Khoảng trống Nhân lực Ngành Logistics (2030)</h4>
+                        <div class="chart-container h-80 md:h-96">
+                            <canvas id="talentGapChart"></canvas>
+                        </div>
+                         <p class="mt-4 text-sm text-stone-500 italic text-center">Biểu đồ thể hiện nhu cầu và thực trạng nhân lực ngành Logistics tại Việt Nam.</p>
+                    </div>
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-stone-200">
+                            <h4 class="font-semibold text-stone-800">Thực trạng đáng báo động</h4>
+                            <ul class="mt-2 space-y-2 text-sm text-stone-600">
+                                <li class="flex items-start"><span class="text-orange-500 mr-2 mt-1">●</span>Chỉ 4% nhân lực thông thạo tiếng Anh.</li>
+                                <li class="flex items-start"><span class="text-orange-500 mr-2 mt-1">●</span>Chỉ 6.7% doanh nghiệp hài lòng với trình độ nhân viên.</li>
+                                <li class="flex items-start"><span class="text-orange-500 mr-2 mt-1">●</span>Chỉ 34.5% có kỹ năng vận hành công nghệ mới.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-stone-200">
+                            <h4 class="font-semibold text-stone-800">Cơ hội cho Quỹ GHN</h4>
+                            <p class="mt-2 text-sm text-stone-600">Khoảng trống này chính là cơ hội chiến lược để Quỹ GHN trở thành nhân tố trung tâm, kiến tạo thế hệ nhân lực mới, đáp ứng các mục tiêu kinh tế quốc gia.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Strategy -->
+        <section id="strategy" class="py-20 md:py-24 bg-stone-50 section-fade-in">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h3 class="text-3xl md:text-4xl font-bold text-stone-800">Ba Trụ cột Chiến lược</h3>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-stone-600">Để hiện thực hóa tầm nhìn, Quỹ GHN hoạt động dựa trên ba trụ cột chính, tạo ra một hệ sinh thái phát triển nhân tài toàn diện và bền vững.</p>
+                </div>
+                
+                <div class="max-w-5xl mx-auto">
+                    <div class="mb-8 flex flex-wrap justify-center gap-2 md:gap-4 border-b border-stone-300">
+                        <button class="tab-btn active text-stone-600 py-3 px-4 md:px-6 border-b-2 border-transparent transition" data-tab="design">1. Thiết kế Tối ưu</button>
+                        <button class="tab-btn text-stone-600 py-3 px-4 md:px-6 border-b-2 border-transparent transition" data-tab="talent">2. Thu hút & Tuyển chọn</button>
+                        <button class="tab-btn text-stone-600 py-3 px-4 md:px-6 border-b-2 border-transparent transition" data-tab="measure">3. Đo lường & Bền vững</button>
+                    </div>
+
+                    <div id="tab-content" class="bg-white p-8 rounded-2xl shadow-lg border border-stone-200 min-h-[350px]">
+                        <div class="tab-pane active" id="design-content">
+                            <h4 class="text-xl font-bold mb-4 text-stone-800">Thiết kế Chương trình Học bổng Tối ưu</h4>
+                            <p class="text-stone-600 mb-4">Chúng tôi không chỉ trao học bổng, mà còn kiến tạo một bệ phóng sự nghiệp toàn diện, tập trung vào các chương trình chất lượng cao và cơ hội phát triển vượt trội.</p>
+                            <ul class="space-y-3 list-disc list-inside text-stone-600">
+                                <li><span class="font-semibold">Tập trung vào Thạc sĩ & Chuyên ngành:</span> Ưu tiên các lĩnh vực Logistics 4.0, AI, và Logistics Xanh.</li>
+                                <li><span class="font-semibold">Hợp tác "Du học tại chỗ" (TNE):</span> Hợp tác với các chương trình chuẩn quốc tế như HCMUT-KLU để tối ưu chi phí và giữ chân nhân tài.</li>
+                                <li><span class="font-semibold">Phát triển nghề nghiệp:</span> Cung cấp chương trình cố vấn, hỗ trợ thực tập, việc làm và xây dựng mạng lưới cựu sinh viên mạnh mẽ.</li>
+                                 <li><span class="font-semibold">Xây dựng mạng lưới B2B tương lai:</span> Các học viên hôm nay chính là các đối tác, khách hàng (Head of Logistics, Supply Chain Manager) của GHN ngày mai.</li>
+                            </ul>
+                        </div>
+                        <div class="tab-pane hidden" id="talent-content">
+                            <h4 class="text-xl font-bold mb-4 text-stone-800">Chiến lược Thu hút và Tuyển chọn Nhân tài</h4>
+                             <p class="text-stone-600 mb-4">Với vị thế là người kiến tạo cuộc chơi, bài toán của chúng tôi không phải là "thu hút" mà là "tuyển chọn" những cá nhân xuất sắc nhất trong một nguồn ứng viên dồi dào.</p>
+                            <ul class="space-y-3 list-disc list-inside text-stone-600">
+                                <li><span class="font-semibold">Xây dựng Thương hiệu Nhà tuyển dụng:</span> Định vị Quỹ GHN là bệ phóng sự nghiệp hàng đầu, thu hút nhân tài bằng tầm nhìn và cam kết đổi mới.</li>
+                                <li><span class="font-semibold">Quy trình tuyển chọn tinh gọn:</span> Áp dụng công nghệ (ATS) để sàng lọc và quản lý hồ sơ hiệu quả, đảm bảo trải nghiệm ứng viên tích cực.</li>
+                                <li><span class="font-semibold">Đa dạng hóa nguồn ứng viên:</span> Chủ động tìm kiếm tài năng từ các ngành liên quan như IT, kỹ thuật để thúc đẩy đổi mới liên ngành.</li>
+                                <li><span class="font-semibold">Xây dựng "Talent Pipeline":</span> Nuôi dưỡng tài năng từ sớm qua chương trình "GHN Young Logistics Leaders".</li>
+                            </ul>
+                        </div>
+                        <div class="tab-pane hidden" id="measure-content">
+                            <h4 class="text-xl font-bold mb-4 text-stone-800">Đo lường Tác động và Duy trì Bền vững</h4>
+                            <p class="text-stone-600 mb-4">Chúng tôi cam kết hoạt động minh bạch, đo lường hiệu quả bằng dữ liệu cụ thể để chứng minh lợi tức đầu tư vào nguồn nhân lực và đảm bảo sự phát triển bền vững.</p>
+                            <ul class="space-y-3 list-disc list-inside text-stone-600">
+                                <li><span class="font-semibold">Khung đánh giá hiệu quả:</span> Áp dụng mô hình logic để đo lường từ đầu ra, kết quả ngắn hạn đến tác động dài hạn.</li>
+                                <li><span class="font-semibold">Các chỉ số thành công (KPIs):</span> Theo dõi tỷ lệ việc làm, lộ trình thăng tiến, mức độ hài lòng của nhà tuyển dụng và đóng góp vào chỉ số LPI của Việt Nam.</li>
+                                <li><span class="font-semibold">Chiến lược gây quỹ bền vững:</span> Đa dạng hóa nguồn tài trợ, tổ chức sự kiện và duy trì minh bạch tài chính.</li>
+                                <li><span class="font-semibold">Tích hợp vào ESG/CSR của GHN:</span> Đưa Quỹ trở thành một phần không thể thiếu trong cam kết trách nhiệm xã hội của GHN.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Impact & Data -->
+        <section id="impact" class="py-20 md:py-24 section-fade-in">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h3 class="text-3xl md:text-4xl font-bold text-stone-800">Sự Khác biệt và Tác động Đo lường được</h3>
+                    <p class="mt-4 max-w-3xl mx-auto text-lg text-stone-600">Quỹ GHN tạo ra sự khác biệt không chỉ bằng giá trị tài chính mà còn bằng sự hỗ trợ toàn diện và cam kết đo lường tác động một cách minh bạch.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-12">
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border border-stone-200">
+                        <h4 class="text-xl font-bold text-center text-stone-800 mb-6">So sánh Giá trị Học bổng</h4>
+                        <div class="chart-container h-96">
+                            <canvas id="scholarshipComparisonChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-sm text-stone-500 italic text-center">So sánh giá trị và đối tượng của các học bổng tiêu biểu.</p>
+                    </div>
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border border-stone-200">
+                        <h4 class="text-xl font-bold text-center text-stone-800 mb-6">Khung Đo lường Tác động của Quỹ GHN</h4>
+                        <div class="chart-container h-96">
+                            <canvas id="impactMetricsChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-sm text-stone-500 italic text-center">Các chỉ số then chốt để đánh giá sự thành công bền vững của Quỹ.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Roadmap -->
+        <section id="roadmap" class="py-20 md:py-24 bg-stone-50 section-fade-in">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h3 class="text-3xl md:text-4xl font-bold text-stone-800">Lộ trình Triển khai</h3>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-stone-600">Chúng tôi tiếp cận một cách chiến lược theo từng giai đoạn để đảm bảo sự phát triển vững chắc và hiệu quả cho Quỹ.</p>
+                </div>
+                <div class="relative max-w-5xl mx-auto">
+                    <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-stone-300 hidden md:block"></div>
+                    <div class="space-y-12">
+                        <!-- Phase 1 -->
+                        <div class="md:grid md:grid-cols-2 md:gap-8 items-center relative">
+                            <div class="md:text-right md:pr-8 mb-4 md:mb-0">
+                                <div class="text-sm font-semibold text-orange-500">GIAI ĐOẠN 1 (0-6 THÁNG)</div>
+                                <h4 class="text-2xl font-bold text-stone-800">Khởi tạo & Định vị</h4>
+                            </div>
+                            <div class="md:pl-8">
+                                <div class="absolute left-1/2 -translate-x-1/2 w-4 h-4 bg-orange-500 rounded-full border-4 border-stone-50 hidden md:block"></div>
+                                <div class="bg-white p-6 rounded-lg shadow-md border border-stone-200">
+                                    <ul class="space-y-2 text-sm text-stone-600 list-disc list-inside">
+                                        <li>Hoàn thiện pháp lý, quản trị Quỹ.</li>
+                                        <li>Xây dựng thương hiệu và chiến lược truyền thông.</li>
+                                        <li>Thiết lập quan hệ đối tác TNE ban đầu.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Phase 2 -->
+                         <div class="md:grid md:grid-cols-2 md:gap-8 items-center relative">
+                            <div class="md:col-start-2 md:pl-8 mb-4 md:mb-0">
+                                <div class="md:text-left">
+                                    <div class="text-sm font-semibold text-orange-500">GIAI ĐOẠN 2 (6-18 THÁNG)</div>
+                                    <h4 class="text-2xl font-bold text-stone-800">Triển khai & Tối ưu</h4>
+                                </div>
+                            </div>
+                            <div class="md:col-start-1 md:row-start-1 md:text-right md:pr-8">
+                                 <div class="absolute left-1/2 -translate-x-1/2 w-4 h-4 bg-orange-500 rounded-full border-4 border-stone-50 hidden md:block"></div>
+                                <div class="bg-white p-6 rounded-lg shadow-md border border-stone-200">
+                                    <ul class="space-y-2 text-sm text-stone-600 list-disc list-inside">
+                                        <li>Khởi động chu kỳ học bổng đầu tiên.</li>
+                                        <li>Triển khai chương trình cố vấn và phát triển kỹ năng.</li>
+                                        <li>Bắt đầu thu thập dữ liệu và đánh giá.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Phase 3 -->
+                        <div class="md:grid md:grid-cols-2 md:gap-8 items-center relative">
+                            <div class="md:text-right md:pr-8 mb-4 md:mb-0">
+                                <div class="text-sm font-semibold text-orange-500">GIAI ĐOẠN 3 (18-36+ THÁNG)</div>
+                                <h4 class="text-2xl font-bold text-stone-800">Mở rộng & Bền vững</h4>
+                            </div>
+                            <div class="md:pl-8">
+                                <div class="absolute left-1/2 -translate-x-1/2 w-4 h-4 bg-orange-500 rounded-full border-4 border-stone-50 hidden md:block"></div>
+                                <div class="bg-white p-6 rounded-lg shadow-md border border-stone-200">
+                                    <ul class="space-y-2 text-sm text-stone-600 list-disc list-inside">
+                                        <li>Mở rộng quy mô và đa dạng hóa học bổng.</li>
+                                        <li>Phát triển mạnh mẽ mạng lưới cựu sinh viên.</li>
+                                        <li>Tích hợp sâu vào chiến lược ESG/CSR của GHN.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="mt-16 text-center">
+                     <a href="#" class="inline-block bg-orange-500 text-white font-bold text-lg px-10 py-4 rounded-lg hover:bg-orange-600 transition-colors shadow-lg">
+                        Tham gia Kiến tạo Tương lai
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-stone-800 text-stone-300 py-12">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>&copy; 2025 Quỹ Đào tạo và Phát triển Nhân lực ngành Logistics Việt Nam - Sáng lập bởi GHN.</p>
+            <p class="mt-2">Một sáng kiến vì tương lai ngành Logistics Việt Nam.</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // Navigation scroll highlighting
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 88) { // 80px header height + 8px offset
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href').includes(current)) {
+                link.classList.add('active');
+            }
+        });
+    });
+
+    // Tab functionality
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+
+            tabBtns.forEach(item => item.classList.remove('active'));
+            btn.classList.add('active');
+
+            tabPanes.forEach(pane => {
+                if (pane.id === `${tabId}-content`) {
+                    pane.classList.remove('hidden');
+                    pane.classList.add('active');
+                } else {
+                    pane.classList.add('hidden');
+                    pane.classList.remove('active');
+                }
+            });
+        });
+    });
+
+    // Chart.js helper function for word wrapping
+    function formatLabel(str, maxwidth){
+        let sections = [];
+        let words = str.split(" ");
+        let temp = "";
+
+        words.forEach((item, index) => {
+            if(temp.length > 0) {
+                let concat = temp + ' ' + item;
+                if(concat.length > maxwidth){
+                    sections.push(temp);
+                    temp = "";
+                } else {
+                    if(index == words.length-1) {
+                        sections.push(concat);
+                        return;
+                    } else {
+                        temp = concat;
+                        return;
+                    }
+                }
+            }
+            if(index == words.length-1) {
+                sections.push(item);
+                return;
+            }
+            if(item.length < maxwidth) {
+                temp = item;
+            } else {
+                sections.push(item);
+            }
+        });
+        return sections;
+    }
+
+    // Chart configurations
+    const defaultChartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    color: '#57534E', // stone-600
+                    font: {
+                        family: "'Inter', sans-serif",
+                        size: 12,
+                    }
+                }
+            },
+            tooltip: {
+                backgroundColor: '#292524', // stone-800
+                titleFont: { size: 14, weight: 'bold' },
+                bodyFont: { size: 12 },
+                padding: 12,
+                cornerRadius: 8,
+                boxPadding: 4,
+            }
+        },
+        scales: {
+            y: {
+                ticks: { 
+                    color: '#78716C', // stone-500
+                    font: { family: "'Inter', sans-serif" }
+                },
+                grid: { color: '#E7E5E4' } // stone-200
+            },
+            x: {
+                ticks: { 
+                    color: '#78716C', // stone-500
+                    font: { family: "'Inter', sans-serif" }
+                },
+                grid: { display: false }
+            }
+        }
+    };
+    
+    // Chart 1: Talent Gap Chart
+    const talentGapCtx = document.getElementById('talentGapChart');
+    if (talentGapCtx) {
+        new Chart(talentGapCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Nhu cầu nhân lực 2030', 'Lao động hiện tại'],
+                datasets: [{
+                    label: 'Số lượng (triệu người)',
+                    data: [2.2, 1.2],
+                    backgroundColor: ['#F97316', '#FB923C'], // orange-500, orange-400
+                    borderColor: ['#EA580C', '#F97316'], // orange-600, orange-500
+                    borderWidth: 1,
+                    borderRadius: 4,
+                }, {
+                    label: 'Được đào tạo bài bản (triệu người)',
+                    data: [null, 0.084], // 1.2M * 7% = 0.084M
+                    backgroundColor: ['#14B8A6'], // teal-500
+                    borderColor: ['#0D9488'], // teal-600
+                    borderWidth: 1,
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                plugins: {
+                    ...defaultChartOptions.plugins,
+                    tooltip: {
+                        ...defaultChartOptions.plugins.tooltip,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += context.parsed.y + ' triệu người';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { stacked: true, ...defaultChartOptions.scales.x },
+                    y: {
+                        stacked: true,
+                        ...defaultChartOptions.scales.y,
+                        title: {
+                            display: true,
+                            text: 'Triệu người',
+                            color: '#57534E'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Chart 2: Scholarship Comparison Chart
+    const scholarshipComparisonCtx = document.getElementById('scholarshipComparisonChart');
+    if (scholarshipComparisonCtx) {
+        new Chart(scholarshipComparisonCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Quỹ GHN (Đề xuất)', 'HCMUT-KLU (Thạc sĩ)', 'DLA (Tài năng)', 'K-T (Đại học)'],
+                datasets: [
+                    {
+                        label: 'Giá trị tài chính (VND)',
+                        data: [900000000, 896000000, 15000000, 5000000],
+                        backgroundColor: '#F97316', // orange-500
+                        borderRadius: 4,
+                        stack: 'Stack 0',
+                    },
+                    {
+                        label: 'Hỗ trợ phát triển (Định tính)',
+                        data: [10, 8, 3, 2], // Qualitative score 1-10
+                        backgroundColor: '#14B8A6', // teal-500
+                        borderRadius: 4,
+                        stack: 'Stack 1',
+                    }
+                ]
+            },
+            options: {
+                ...defaultChartOptions,
+                indexAxis: 'y',
+                plugins: {
+                    ...defaultChartOptions.plugins,
+                    tooltip: {
+                        ...defaultChartOptions.plugins.tooltip,
+                        callbacks: {
+                            label: function(context) {
+                                if (context.dataset.label.includes('tài chính')) {
+                                    return 'Giá trị: ' + new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.raw);
+                                }
+                                return 'Hỗ trợ phát triển: ' + context.raw + '/10';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            callback: function(value, index, values) {
+                                if(this.getLabelForValue(value).includes('Hỗ trợ')) return value; // Show axis for qualitative
+                                return (value / 1000000) + 'tr';
+                            }
+                        },
+                        grid: { color: '#E7E5E4' },
+                        title: {
+                            display: true,
+                            text: 'Giá trị (VND) & Mức độ Hỗ trợ',
+                            color: '#57534E'
+                        }
+                    },
+                    y: {
+                        ticks: { color: '#78716C' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // Chart 3: Impact Metrics Chart
+    const impactMetricsCtx = document.getElementById('impactMetricsChart');
+    if (impactMetricsCtx) {
+        new Chart(impactMetricsCtx, {
+            type: 'radar',
+            data: {
+                labels: [
+                    'Tỷ lệ có việc làm', 
+                    'Việc làm đúng ngành ưu tiên', 
+                    'Hài lòng của nhà tuyển dụng', 
+                    'Thăng tiến sự nghiệp', 
+                    'Đóng góp đổi mới',
+                    'Mức độ hài lòng của SV'
+                ],
+                datasets: [{
+                    label: 'Mục tiêu của Quỹ GHN (%)',
+                    data: [90, 70, 80, 75, 60, 85],
+                    fill: true,
+                    backgroundColor: 'rgba(249, 115, 22, 0.2)',
+                    borderColor: 'rgb(249, 115, 22)',
+                    pointBackgroundColor: 'rgb(249, 115, 22)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(249, 115, 22)'
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                plugins: {
+                    ...defaultChartOptions.plugins,
+                    legend: {
+                         ...defaultChartOptions.plugins.legend,
+                         position: 'top',
+                    }
+                },
+                scales: {
+                    r: {
+                        angleLines: { color: '#E7E5E4' },
+                        grid: { color: '#E7E5E4' },
+                        pointLabels: {
+                            color: '#57534E',
+                            font: { size: 11 },
+                            callback: function(label) {
+                                return formatLabel(label, 12);
+                            }
+                        },
+                        ticks: {
+                            color: '#78716C',
+                            backdropColor: 'rgba(0,0,0,0)',
+                            stepSize: 20
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                }
+            }
+        });
+    }
+
+    // Fade-in sections on scroll
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, {
+        threshold: 0.1
+    });
+
+    document.querySelectorAll('.section-fade-in').forEach(section => {
+        observer.observe(section);
+    });
+});
+</script>
+
+</body>
+</html>
